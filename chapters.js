@@ -1,13 +1,6 @@
-// Projects as playable "case files".
-// Engagement techniques used on purpose:
-//  - curiosity gap: every chapter opens with a question, not a project name
-//  - active participation: each project has a small demo you *do*, not read (generation effect)
-//  - variable reward: each action reveals a random, unseen fact
-//  - Zeigarnik effect: the rail always shows what's still unexplored / locked
-//  - endowed progress: the rail starts with "intro ✓" already filled in
-//  - goal gradient: the message changes as you get close to 100%
-//  - open loops: every chapter ends on a teaser for the next one
-//  - peak-end rule: a debrief at the end replays what *you* did, then the call to action
+// Projects as "case files": each page explains the project first (plain description,
+// how it works, source link), then offers a small demo to play. Finishing a demo
+// unlocks a light bonus line. Progress is kept in localStorage.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const lang = () => document.documentElement.lang === 'fr' ? 'fr' : 'en';
@@ -27,72 +20,72 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(S));
    ========================================================= */
 const CH = [
   {
-    id: 'battery', related: ['tracky','fin'], n: '01', stack: 'Three.js · TypeScript · Vite', url: 'https://github.com/AidinYaseri/The-Last-Battery-', name: 'The Last Battery',
+    id: 'battery', sub: { en: 'A first-person horror game that runs in the browser, built with zero asset files.', fr: 'Un jeu d’horreur à la première personne dans le navigateur, sans aucun fichier d’asset.' }, related: ['tracky','fin'], n: '01', stack: 'Three.js · TypeScript · Vite', url: 'https://github.com/AidinYaseri/The-Last-Battery-', name: 'The Last Battery',
     q: { en: 'What would you spend your last 5% on?', fr: 'Que ferais-tu avec ton dernier 5 %?' },
     p: {"en": "A first-person mystery / horror game that runs in the browser. You wake up alone in a forest at night with a phone at 5%, and you have to find your way home before it dies.", "fr": "Un jeu de mystère / horreur à la première personne qui roule dans le navigateur. Tu te réveilles seul en forêt la nuit avec un téléphone à 5 % et tu dois rentrer avant qu’il meure."},
-    ex: [{"en": "The battery is the core mechanic: the map, GPS, photos, the torch, calls and messages all drain it, and it never refills on its own.", "fr": "La batterie est la mécanique centrale : carte, GPS, photos, lampe, appels et messages la vident, et elle ne se recharge jamais seule."}, {"en": "Five levels and four endings, with power banks, a car charger and a wall outlet hidden along the way.", "fr": "Cinq niveaux et quatre fins, avec batteries externes, chargeur d’auto et prise murale cachés en chemin."}, {"en": "Everything is generated in code at runtime: geometry, textures, photos, sound effects, voices and music. The game ships with no asset files.", "fr": "Tout est généré par le code à l’exécution : géométrie, textures, photos, effets sonores, voix et musique. Aucun fichier d’asset."}, {"en": "Built with Three.js and TypeScript on Vite, with procedural audio through WebAudio and autosave to localStorage.", "fr": "Fait avec Three.js et TypeScript sur Vite, audio procédural avec WebAudio et sauvegarde auto dans localStorage."}],
+    ex: [{"en": "The battery is the core mechanic: the map, GPS, photos, the torch, calls and messages all drain it, and it never refills on its own.", "fr": "La batterie est la mécanique centrale : carte, GPS, photos, lampe, appels et messages la vident, et elle ne se recharge jamais seule."}, {"en": "Five levels and four endings, with power banks, a car charger and a wall outlet hidden along the way.", "fr": "Cinq niveaux et quatre fins, avec batteries externes, chargeur d’auto et prise murale cachés en chemin."}, {"en": "Everything is generated in code at runtime: geometry, textures, photos, sound effects, voices and music. The game ships with no asset files.", "fr": "Tout est généré par le code à l’exécution : géométrie, textures, photos, effets sonores, voix et musique. Aucun fichier d’asset."}, {"en": "Built with Three.js and TypeScript on Vite, with procedural audio through WebAudio and autosave to localStorage.", "fr": "Fait avec Three.js et TypeScript sur Vite, audio procédural avec WebAudio et sauvegarde auto dans localStorage."}, {"en": "Debug flags for testing: <code>?fps</code> shows a draw-call counter, <code>?debug&level=3</code> jumps to a level and <code>?nolock</code> turns off pointer lock for automated tests.", "fr": "Des options de débogage pour les tests : <code>?fps</code> affiche les draw calls, <code>?debug&level=3</code> saute à un niveau et <code>?nolock</code> désactive le verrouillage du pointeur pour les tests automatisés."}],
     how: {"en": "Your phone is at 5%. Tap the apps: each one costs battery, just like in the game, and reveals a detail about how it was built.", "fr": "Ton téléphone est à 5 %. Touche les applis : chacune coûte de la batterie, comme dans le jeu, et révèle un détail sur sa conception."},
-    secret: { en: 'Debug flags I left in: <code>?fps</code> shows a draw-call counter, <code>?debug&level=3</code> jumps to a level, <code>?nolock</code> disables pointer lock for automated tests.', fr: 'Des options de débogage laissées dedans : <code>?fps</code> affiche les draw calls, <code>?debug&level=3</code> saute à un niveau, <code>?nolock</code> désactive le verrouillage du pointeur pour les tests automatisés.' },
+    secret: {"en": "You found Battery Death, one of the game’s four real endings. The hidden fourth one is only in the full game.", "fr": "Tu as trouvé Batterie morte, une des quatre vraies fins du jeu. La quatrième, cachée, n’existe que dans le jeu complet."},
     lock: { en: 'drain the battery to 0%', fr: 'vide la batterie à 0 %' },
     next: { en: 'Next: a phone that knows your 0–100 time better than your speedometer does.', fr: 'Ensuite : un téléphone qui connaît ton 0–100 mieux que ton compteur.' },
     did: { en: 'drained a dying phone', fr: 'vidé un téléphone mourant' },
     demo: battery,
   },
   {
-    id: 'tracky', related: ['obd','battery'], n: '02', stack: 'Swift · SwiftUI · Core Motion', url: 'https://github.com/AidinYaseri/TrackYourDrag', name: 'Tracky',
+    id: 'tracky', sub: { en: 'An iPhone app that times 0–100 km/h and quarter-mile runs with GPS and motion sensors.', fr: 'Une appli iPhone qui chronomètre le 0–100 km/h et le quart de mille avec le GPS et les capteurs.' }, related: ['obd','battery'], n: '02', stack: 'Swift · SwiftUI · Core Motion', url: 'https://github.com/AidinYaseri/TrackYourDrag', name: 'Tracky',
     q: { en: 'How fast are your reflexes off the line?', fr: 'Tes réflexes au départ, ils valent combien?' },
     p: {"en": "A native iOS app for car enthusiasts that measures real acceleration runs and keeps a history you can sort, chart, map and compare.", "fr": "Une appli iOS native pour passionnés d’auto qui mesure de vraies accélérations et garde un historique à trier, graphiquer, cartographier et comparer."},
-    ex: [{"en": "Uses the iPhone’s GPS, accelerometer, gyroscope and barometer to measure speed, G-force and elevation.", "fr": "Utilise le GPS, l’accéléromètre, le gyroscope et le baromètre de l’iPhone pour mesurer vitesse, forces G et altitude."}, {"en": "Times 0–100 km/h, 0–60 mph, 1/8, 1/4 and 1/2 mile with trap speed, or any custom speed or distance.", "fr": "Chronomètre le 0–100 km/h, le 0–60 mph, le 1/8, 1/4 et 1/2 mille avec vitesse de sortie, ou toute vitesse ou distance personnalisée."}, {"en": "You arm it once. The launch and the finish are detected automatically, so nothing has to be touched while the car is moving.", "fr": "Tu l’armes une fois. Le départ et l’arrivée sont détectés automatiquement : rien à toucher pendant que l’auto roule."}, {"en": "Swift, SwiftUI, SwiftData, Core Location, Core Motion, MapKit and Swift Charts, on iOS 17 and later.", "fr": "Swift, SwiftUI, SwiftData, Core Location, Core Motion, MapKit et Swift Charts, sur iOS 17 et plus."}],
+    ex: [{"en": "Uses the iPhone’s GPS, accelerometer, gyroscope and barometer to measure speed, G-force and elevation.", "fr": "Utilise le GPS, l’accéléromètre, le gyroscope et le baromètre de l’iPhone pour mesurer vitesse, forces G et altitude."}, {"en": "Times 0–100 km/h, 0–60 mph, 1/8, 1/4 and 1/2 mile with trap speed, or any custom speed or distance.", "fr": "Chronomètre le 0–100 km/h, le 0–60 mph, le 1/8, 1/4 et 1/2 mille avec vitesse de sortie, ou toute vitesse ou distance personnalisée."}, {"en": "You arm it once. The launch and the finish are detected automatically, so nothing has to be touched while the car is moving.", "fr": "Tu l’armes une fois. Le départ et l’arrivée sont détectés automatiquement : rien à toucher pendant que l’auto roule."}, {"en": "Swift, SwiftUI, SwiftData, Core Location, Core Motion, MapKit and Swift Charts, on iOS 17 and later.", "fr": "Swift, SwiftUI, SwiftData, Core Location, Core Motion, MapKit et Swift Charts, sur iOS 17 et plus."}, {"en": "Two saved runs can be compared with their speed curves overlaid, and every run keeps a GPS quality report so you know if the time can be trusted.", "fr": "Deux courses peuvent être comparées avec leurs courbes de vitesse superposées, et chaque course garde un rapport de qualité GPS pour savoir si le temps est fiable."}],
     how: {"en": "Here you’re the launch detector. Press to arm, wait for the green light, then press again as fast as you can. Your reaction time sets your 0–100.", "fr": "Ici, c’est toi le détecteur de départ. Appuie pour armer, attends le vert, puis appuie le plus vite possible. Ta réaction fixe ton 0–100."},
-    secret: { en: 'Any two saved runs can be compared with their speed curves overlaid, and every run keeps a GPS quality report so you know if the time is trustworthy.', fr: 'Deux courses peuvent être comparées avec leurs courbes de vitesse superposées, et chaque course garde un rapport de qualité GPS pour savoir si le temps est fiable.' },
+    secret: {"en": "Under 4.60 s. In the real app there’s no reaction time at all: the launch is detected automatically.", "fr": "Sous 4,60 s. Dans la vraie appli, il n’y a aucun temps de réaction : le départ est détecté automatiquement."},
     lock: { en: 'run a 0–100 under 4.60 s', fr: 'fais un 0–100 sous 4,60 s' },
     next: { en: 'Next: what your check-engine light is actually trying to tell you.', fr: 'Ensuite : ce que ton voyant moteur essaie vraiment de te dire.' },
     did: { en: 'launched a car', fr: 'lancé une voiture' },
     demo: tracky,
   },
   {
-    id: 'obd', related: ['tracky','adopt'], n: '03', stack: 'Python · OBD-II', url: 'https://github.com/AidinYaseri/Obd_project', name: 'CarSync',
+    id: 'obd', sub: { en: 'A Python desktop tool that reads a car’s trouble codes and explains them in plain language.', fr: 'Un outil Python de bureau qui lit les codes d’erreur d’une voiture et les explique clairement.' }, related: ['tracky','adopt'], n: '03', stack: 'Python · OBD-II', url: 'https://github.com/AidinYaseri/Obd_project', name: 'CarSync',
     q: { en: 'What is your check-engine light hiding?', fr: 'Que cache ton voyant moteur?' },
     p: {"en": "A Python tool that plugs into a car’s OBD-II port, reads the trouble codes stored in the engine computer and turns them into plain language.", "fr": "Un outil Python qui se branche au port OBD-II d’une voiture, lit les codes d’erreur stockés dans l’ordinateur du moteur et les traduit en langage clair."},
-    ex: [{"en": "Talks to the car through an OBD-II adapter and requests the stored diagnostic trouble codes.", "fr": "Communique avec la voiture par un adaptateur OBD-II et demande les codes de diagnostic stockés."}, {"en": "Turns raw codes like P0301 into something a driver understands: “cylinder 1 misfire”.", "fr": "Transforme des codes bruts comme P0301 en quelque chose de compréhensible : « raté d’allumage au cylindre 1 »."}, {"en": "Tested on my own cars to make sure it holds up outside a classroom.", "fr": "Testé sur mes propres voitures pour m’assurer qu’il tient la route hors de la classe."}],
+    ex: [{"en": "Talks to the car through an OBD-II adapter and requests the stored diagnostic trouble codes.", "fr": "Communique avec la voiture par un adaptateur OBD-II et demande les codes de diagnostic stockés."}, {"en": "Turns raw codes like P0301 into something a driver understands: “cylinder 1 misfire”.", "fr": "Transforme des codes bruts comme P0301 en quelque chose de compréhensible : « raté d’allumage au cylindre 1 »."}, {"en": "Tested on my own cars to make sure it holds up outside a classroom.", "fr": "Testé sur mes propres voitures pour m’assurer qu’il tient la route hors de la classe."}, {"en": "Ships as a standalone desktop app with a PyInstaller spec (<code>CarSync.spec</code>), so a mechanic doesn’t need Python installed.", "fr": "Livré comme appli de bureau autonome avec un fichier PyInstaller (<code>CarSync.spec</code>), donc un mécanicien n’a pas besoin d’installer Python."}],
     how: {"en": "The scanner below is connected. Pick codes stored in the ECU and watch them get decoded.", "fr": "Le scanneur ci-dessous est branché. Choisis des codes stockés dans l’ECU et regarde-les se décoder."},
-    secret: { en: 'It ships as a standalone desktop app: the repo has a PyInstaller spec (<code>CarSync.spec</code>), so a mechanic doesn’t need Python installed.', fr: 'C’est une appli de bureau autonome : le dépôt a un fichier PyInstaller (<code>CarSync.spec</code>), donc un mécanicien n’a pas besoin d’installer Python.' },
+    secret: {"en": "Three codes decoded. That’s the same job CarSync does on a real car.", "fr": "Trois codes décodés. C’est le même travail que CarSync fait sur une vraie voiture."},
     lock: { en: 'decode 3 different codes', fr: 'décode 3 codes différents' },
     next: { en: 'Next: follow one click through six layers of a .NET app.', fr: 'Ensuite : suis un clic à travers six couches d’une appli .NET.' },
     did: { en: 'diagnosed an engine', fr: 'diagnostiqué un moteur' },
     demo: obd,
   },
   {
-    id: 'adopt', related: ['fin','obd'], n: '04', stack: '.NET 10 · Blazor · Keycloak · SQL Server', url: 'https://github.com/AidinYaseri/Team-5-Web-Programming', name: 'Animal Adoption',
+    id: 'adopt', sub: { en: 'A team-built adoption platform: ASP.NET Core API, Blazor client and Keycloak sign-in.', fr: 'Une plateforme d’adoption bâtie en équipe : API ASP.NET Core, client Blazor et connexion Keycloak.' }, related: ['fin','obd'], n: '04', stack: '.NET 10 · Blazor · Keycloak · SQL Server', url: 'https://github.com/AidinYaseri/Team-5-Web-Programming', name: 'Animal Adoption',
     q: { en: 'What happens in the 300 ms after you click “Adopt”?', fr: 'Que se passe-t-il dans les 300 ms après un clic sur « Adopter »?' },
     p: {"en": "An animal adoption platform built as a team project for Web Programming III, structured like a production .NET application.", "fr": "Une plateforme d’adoption d’animaux bâtie en équipe pour Programmation Web III, structurée comme une vraie application .NET de production."},
-    ex: [{"en": "ASP.NET Core REST API with application services, a domain layer for business rules and EF Core repositories on SQL Server.", "fr": "API REST ASP.NET Core avec services applicatifs, couche domaine pour les règles d’affaires et dépôts EF Core sur SQL Server."}, {"en": "A Blazor Server client that talks to the API over HTTP through typed clients.", "fr": "Un client Blazor Server qui parle à l’API en HTTP avec des clients typés."}, {"en": "Sign-in through Keycloak with OpenID Connect. The API checks JWT bearer tokens, scope policies and a staff role.", "fr": "Connexion par Keycloak avec OpenID Connect. L’API vérifie les jetons JWT, les politiques de portée et un rôle staff."}, {"en": "xUnit unit tests and API integration tests, with architecture diagrams in Mermaid.", "fr": "Tests unitaires xUnit et tests d’intégration de l’API, avec diagrammes d’architecture en Mermaid."}],
+    ex: [{"en": "ASP.NET Core REST API with application services, a domain layer for business rules and EF Core repositories on SQL Server.", "fr": "API REST ASP.NET Core avec services applicatifs, couche domaine pour les règles d’affaires et dépôts EF Core sur SQL Server."}, {"en": "A Blazor Server client that talks to the API over HTTP through typed clients.", "fr": "Un client Blazor Server qui parle à l’API en HTTP avec des clients typés."}, {"en": "Sign-in through Keycloak with OpenID Connect. The API checks JWT bearer tokens, scope policies and a staff role.", "fr": "Connexion par Keycloak avec OpenID Connect. L’API vérifie les jetons JWT, les politiques de portée et un rôle staff."}, {"en": "xUnit unit tests and API integration tests, with architecture diagrams in Mermaid.", "fr": "Tests unitaires xUnit et tests d’intégration de l’API, avec diagrammes d’architecture en Mermaid."}, {"en": "The client references none of the backend projects. The API maps the token’s <code>sub</code> claim to <code>User.ExternalId</code>, so identity lives in Keycloak and data lives in SQL.", "fr": "Le client ne référence aucun projet backend. L’API associe le <code>sub</code> du jeton à <code>User.ExternalId</code> : l’identité vit dans Keycloak, les données dans SQL."}],
     how: {"en": "Send an adoption request and step through every layer it passes before the database answers.", "fr": "Envoie une demande d’adoption et suis chaque couche qu’elle traverse avant que la base de données réponde."},
-    secret: { en: 'The client references none of the backend projects. The API resolves the token’s <code>sub</code> claim to <code>User.ExternalId</code>, so identity lives in Keycloak and data lives in SQL.', fr: 'Le client ne référence aucun projet backend. L’API associe le <code>sub</code> du jeton à <code>User.ExternalId</code> : l’identité vit dans Keycloak, les données dans SQL.' },
+    secret: {"en": "Request traced end to end. 201 Created: Milo has a new home.", "fr": "Requête tracée de bout en bout. 201 Created : Milo a une nouvelle maison."},
     lock: { en: 'trace a request end to end', fr: 'trace une requête de bout en bout' },
     next: { en: 'Next: a budget app. Spend some fake money.', fr: 'Ensuite : une appli de budget. Dépense de l’argent fictif.' },
     did: { en: 'traced a request through 6 layers', fr: 'tracé une requête à travers 6 couches' },
     demo: adopt,
   },
   {
-    id: 'fin', related: ['adopt','side'], n: '05', stack: 'TypeScript · REST · Docker', url: 'https://github.com/AidinYaseri/Webll-Final-Finance-Tracker', name: { en: 'Finance Tracker', fr: 'Suivi financier' },
+    id: 'fin', sub: { en: 'A full-stack budgeting app for students, with a REST API, a dashboard and Docker.', fr: 'Une appli de budget full-stack pour étudiants, avec API REST, tableau de bord et Docker.' }, related: ['adopt','side'], n: '05', stack: 'TypeScript · REST · Docker', url: 'https://github.com/AidinYaseri/Webll-Final-Finance-Tracker', name: { en: 'Finance Tracker', fr: 'Suivi financier' },
     q: { en: 'Where does a student’s money actually go?', fr: 'Où va vraiment l’argent d’un étudiant?' },
     p: {"en": "A full-stack personal finance web app for students: create an account, record income and expenses, sort them into categories and see where the money goes.", "fr": "Une appli web full-stack de finances personnelles pour étudiants : crée un compte, note revenus et dépenses, classe-les par catégorie et vois où va l’argent."},
-    ex: [{"en": "Planned first as user stories (auth, transactions, categories, dashboard) and an entity-relationship diagram.", "fr": "Planifiée d’abord en user stories (auth, transactions, catégories, tableau de bord) et en diagramme entité-relation."}, {"en": "REST API with routes to register, log in and create, read, update and delete transactions.", "fr": "API REST avec des routes pour s’inscrire, se connecter et créer, lire, modifier et supprimer des transactions."}, {"en": "A dashboard with the total balance, income versus expenses and spending summaries.", "fr": "Un tableau de bord avec le solde total, revenus contre dépenses et résumés de dépenses."}, {"en": "Written in TypeScript.", "fr": "Écrite en TypeScript."}],
+    ex: [{"en": "Planned first as user stories (auth, transactions, categories, dashboard) and an entity-relationship diagram.", "fr": "Planifiée d’abord en user stories (auth, transactions, catégories, tableau de bord) et en diagramme entité-relation."}, {"en": "REST API with routes to register, log in and create, read, update and delete transactions.", "fr": "API REST avec des routes pour s’inscrire, se connecter et créer, lire, modifier et supprimer des transactions."}, {"en": "A dashboard with the total balance, income versus expenses and spending summaries.", "fr": "Un tableau de bord avec le solde total, revenus contre dépenses et résumés de dépenses."}, {"en": "Written in TypeScript.", "fr": "Écrite en TypeScript."}, {"en": "Three tables do the work: USERS have many TRANSACTIONS and CATEGORIES classify them. The whole app runs in Docker.", "fr": "Trois tables font tout : USERS a plusieurs TRANSACTIONS et CATEGORIES les classe. Toute l’appli roule dans Docker."}],
     how: {"en": "Add a few transactions. The balance and category bars update, and you’ll see the API call the real app makes.", "fr": "Ajoute quelques transactions. Le solde et les barres se mettent à jour, et tu vois l’appel API que fait la vraie appli."},
-    secret: { en: 'Three tables do all the work: USERS has many TRANSACTIONS, CATEGORIES classify them. The whole thing runs in Docker.', fr: 'Trois tables font tout : USERS a plusieurs TRANSACTIONS, CATEGORIES les classe. Le tout roule dans Docker.' },
+    secret: {"en": "Three transactions in. The real app saves each one through the same POST route you just watched.", "fr": "Trois transactions ajoutées. La vraie appli enregistre chacune par la même route POST que tu viens de voir."},
     lock: { en: 'add 3 transactions', fr: 'ajoute 3 transactions' },
     next: { en: 'Last: three side quests, including one built in a single hackathon.', fr: 'Dernier : trois quêtes secondaires, dont une bâtie en un seul hackathon.' },
     did: { en: 'tracked a budget', fr: 'suivi un budget' },
     demo: fin,
   },
   {
-    id: 'side', related: ['fin','battery'], n: '06', stack: { en: 'side quests', fr: 'quêtes secondaires' }, url: null, name: { en: 'Side quests', fr: 'Quêtes secondaires' },
+    id: 'side', sub: { en: 'A hackathon parking map, a live soccer score site and a sales territory map.', fr: 'Une carte de stationnement de hackathon, un site de scores de soccer en ligne et une carte de ventes.' }, related: ['fin','battery'], n: '06', stack: { en: 'side quests', fr: 'quêtes secondaires' }, url: null, name: { en: 'Side quests', fr: 'Quêtes secondaires' },
     q: { en: 'Three smaller builds. Can you open all three?', fr: 'Trois petits projets. Peux-tu ouvrir les trois?' },
     p: {"en": "Three smaller projects: one built at a hackathon, one live website and one map app.", "fr": "Trois petits projets : un bâti lors d’un hackathon, un site en ligne et une appli de carte."},
-    ex: [{"en": "Campus Parking: a real-time map of free parking spots on campus, built with a team of four at a hackathon. I worked on location tracking and the phone interface.", "fr": "Stationnement du campus : une carte en temps réel des places libres, bâtie à quatre lors d’un hackathon. J’ai fait la localisation et l’interface mobile."}, {"en": "Score Keeper: current and past soccer scores, browsable from a calendar, using API-Football. It’s live on GitHub Pages.", "fr": "Score Keeper : scores de soccer actuels et passés, par calendrier, avec API-Football. En ligne sur GitHub Pages."}, {"en": "Sales Map: a map-based JavaScript app, built with Vite, for tracking a sales territory.", "fr": "Sales Map : une appli JavaScript cartographique, faite avec Vite, pour suivre un territoire de ventes."}],
+    ex: [{"en": "Campus Parking: a real-time map of free parking spots on campus, built with a team of four at a hackathon. I worked on location tracking and the phone interface.", "fr": "Stationnement du campus : une carte en temps réel des places libres, bâtie à quatre lors d’un hackathon. J’ai fait la localisation et l’interface mobile."}, {"en": "Score Keeper: current and past soccer scores, browsable from a calendar, using API-Football. It’s live on GitHub Pages.", "fr": "Score Keeper : scores de soccer actuels et passés, par calendrier, avec API-Football. En ligne sur GitHub Pages."}, {"en": "Sales Map: a map-based JavaScript app, built with Vite, for tracking a sales territory.", "fr": "Sales Map : une appli JavaScript cartographique, faite avec Vite, pour suivre un territoire de ventes."}, {"en": "Campus Parking was reworked during the hackathon from other students’ feedback, and Score Keeper was designed in Figma before any code.", "fr": "L’appli de stationnement a été retravaillée pendant le hackathon selon les commentaires d’autres étudiants, et Score Keeper a été conçu dans Figma avant le code."}],
     how: {"en": "Flip each card to open it.", "fr": "Retourne chaque carte pour l’ouvrir."},
-    secret: { en: 'The Campus Parking app was reworked live at the hackathon from other students’ feedback, and Score Keeper was designed entirely in Figma before any code.', fr: 'L’appli de stationnement a été retravaillée sur place selon les commentaires d’autres étudiants, et Score Keeper a été entièrement conçu dans Figma avant le code.' },
+    secret: {"en": "All three opened. Score Keeper is the one you can use right now: it’s live.", "fr": "Les trois sont ouverts. Score Keeper est celui que tu peux utiliser tout de suite : il est en ligne."},
     lock: { en: 'flip all 3 cards', fr: 'retourne les 3 cartes' },
     next: null,
     did: { en: 'opened every side quest', fr: 'ouvert chaque quête secondaire' },
@@ -128,7 +121,7 @@ function chapterHTML(c) {
       <p class="ch-p try-how">${L(c.how)}</p>
       <div class="ch-demo" data-demo="${c.id}"></div>
       <div class="secret ${got ? 'open' : ''}" data-secret="${c.id}">
-        <p class="mono secret-k">${got ? '🔓 ' + (fr() ? 'secret débloqué' : 'secret unlocked') : '🔒 ' + (fr() ? 'secret verrouillé · ' : 'locked secret · ') + L(c.lock)}</p>
+        <p class="mono secret-k">${got ? '★ ' + (fr() ? 'bonus débloqué' : 'bonus unlocked') : '☆ ' + (fr() ? 'bonus · ' : 'bonus · ') + L(c.lock)}</p>
         <p class="secret-v">${got ? L(c.secret) : `<span aria-hidden="true">████ ██████ ███ █████████ ██ ████ ███████ ██ ███ ████████ ███</span>`}</p>
       </div>
     </section>
@@ -137,87 +130,51 @@ function chapterHTML(c) {
 }
 
 function status(c) {
-  if (S.secrets[c.id]) return `<span class="st sec">🔓 ${fr() ? 'secret trouvé' : 'secret found'}</span>`;
-  if (S.explored[c.id]) return `<span class="st done">✓ ${fr() ? 'exploré' : 'explored'}</span>`;
-  return `<span class="st new">${fr() ? 'nouveau' : 'new'}</span>`;
+  if (S.explored[c.id]) return `<span class="st done">✓ ${fr() ? 'essayé' : 'tried'}</span>`;
+  return '';
 }
-function thumb(c, extra = '') {
-  return `<a class="rec ${extra}" href="${pageFor(c.id)}" data-id="${c.id}">
+function thumb(c) {
+  return `<a class="rec" href="${pageFor(c.id)}" data-id="${c.id}">
     <span class="rec-body">
-      <small class="mono">case ${c.n} · ${L(c.stack)}</small>
+      <small class="mono">${L(c.stack)}</small>
       <b>${L(c.name)}</b>
-      <span class="rec-q">${L(c.q)}</span>
-      <span class="rec-foot mono">${status(c)}<span class="rec-t">~${c.id === 'side' ? 1 : 2} min</span></span>
+      <span class="rec-q">${L(c.sub)}</span>
+      <span class="rec-foot mono">${status(c)}<span class="rec-t">${fr() ? 'voir le projet' : 'view project'} →</span></span>
     </span>
   </a>`;
 }
 
-// Amazon-style blocks under a project
+// under a project: the other projects, related ones first
 function recsHTML(cur) {
   const c = CH.find(x => x.id === cur);
-  const related = (c?.related || []).map(id => CH.find(x => x.id === id)).filter(Boolean);
-  const others = CH.filter(x => x.id !== cur);
-  const hist = (S.history || []).filter(id => id !== cur).map(id => CH.find(x => x.id === id)).filter(Boolean).slice(0, 6);
-  const bundle = c ? [c, ...related] : [];
-  const firstTodo = bundle.find(x => x.id !== cur && !S.secrets[x.id]);
-  const allDone = bundle.every(x => S.secrets[x.id]);
-  return `
-    ${bundle.length ? `<div class="recs-block">
-      <h3 class="recs-h">${fr() ? 'À explorer ensemble' : 'Explore these together'}</h3>
-      <div class="bundle">
-        ${bundle.map((x, i) => `${i ? '<span class="plus">+</span>' : ''}<a class="bundle-item ${x.id === cur ? 'this' : ''}" href="${pageFor(x.id)}"><small class="mono">${x.id === cur ? (fr() ? 'ce projet' : 'this project') : 'case ' + x.n}</small><b>${L(x.name)}</b></a>`).join('')}
-        <div class="bundle-total">
-          <p class="mono">${bundle.filter(x => S.secrets[x.id]).length}/${bundle.length} ${fr() ? 'secrets trouvés' : 'secrets found'}</p>
-          <p class="bundle-price">~${bundle.length * 2} min</p>
-          ${allDone ? `<span class="bundle-go done mono">${fr() ? 'ensemble complété ✓' : 'set complete ✓'}</span>`
-            : firstTodo ? `<a class="bundle-go mono" href="${pageFor(firstTodo.id)}">${fr() ? 'Continuer avec' : 'Continue with'} ${L(firstTodo.name)} →</a>`
-            : `<a class="bundle-go mono" href="#ch-${cur}">${fr() ? 'Finis celui-ci d’abord ↑' : 'Finish this one first ↑'}</a>`}
-        </div>
-      </div>
-    </div>` : ''}
-    <div class="recs-block carousel">
+  const related = c?.related || [];
+  const list = c ? CH.filter(x => x.id !== cur).sort((a, b) => related.includes(b.id) - related.includes(a.id)) : CH;
+  return `<div class="recs-block carousel">
       ${c ? `<div class="recs-top">
-        <h3 class="recs-h">${fr() ? 'Si tu as aimé ce projet, essaie aussi' : 'If you liked this, you’ll also like'}</h3>
+        <h3 class="recs-h">${fr() ? 'Autres projets' : 'More projects'}</h3>
         <div class="car-nav"><button class="car-btn prev mono" aria-label="${fr() ? 'précédent' : 'previous'}">‹</button><button class="car-btn next mono" aria-label="${fr() ? 'suivant' : 'next'}">›</button></div>
       </div>` : ''}
-      <div class="car-track">${(c ? others.sort((a, b) => (related.includes(b) - related.includes(a)) || (!!S.explored[a.id] - !!S.explored[b.id])) : CH).map(x => thumb(x)).join('')}</div>
-    </div>
-    ${hist.length ? `<div class="recs-block">
-      <h3 class="recs-h">${fr() ? 'Ton historique' : 'Your browsing history'}</h3>
-      <div class="hist">${hist.map(x => `<a href="${pageFor(x.id)}" class="hist-i"><small class="mono">case ${x.n}</small><b>${L(x.name)}</b></a>`).join('')}</div>
-    </div>` : ''}`;
+      <div class="car-track">${list.map(thumb).join('')}</div>
+    </div>`;
 }
 
 function debriefHTML() {
   const done = CH.filter(c => S.explored[c.id]);
-  const secrets = CH.filter(c => S.secrets[c.id]).length;
   const list = done.map(c => `<li>✓ ${fr() ? 'Tu as' : 'You'} ${L(c.did)}</li>`).join('');
-  const missing = CH.filter(c => !S.secrets[c.id]);
   return `<div class="debrief" id="debrief">
-    <p class="mono ch-n"><span>${fr() ? 'ton parcours' : 'your progress'}</span></p>
-    <h3 class="ch-q">${done.length === CH.length
-      ? (fr() ? 'Tu as essayé tout ce que j’ai bâti.' : 'You’ve tried everything I’ve built.')
-      : (fr() ? `${done.length} dossier${done.length > 1 ? 's' : ''} sur ${CH.length} ouvert${done.length > 1 ? 's' : ''}.` : `${done.length} of ${CH.length} case files opened.`)}</h3>
+    <h3 class="ch-q">${fr() ? 'Tu cherches un stagiaire?' : 'Looking for an intern?'}</h3>
     ${list ? `<ul class="mono db-list">${list}</ul>` : ''}
-    <p class="db-stat mono">${secrets}/${CH.length} secrets</p>
-    ${missing.length ? `<p class="db-miss mono">${fr() ? 'Encore verrouillés :' : 'Still locked:'} ${missing.map(c => `<a href="${pageFor(c.id)}">${L(c.name)}</a>`).join(' · ')}</p>` : ''}
-    <p class="ch-p">${fr() ? 'Imagine ce que je ferais avec un vrai problème de ton équipe.' : 'Imagine what I’d build with a real problem from your team.'}</p>
+    <p class="ch-p">${fr() ? 'Je cherche un stage en développement logiciel. Imagine ce que je ferais avec un vrai problème de ton équipe.' : 'I’m looking for a software development internship. Imagine what I’d build with a real problem from your team.'}</p>
     <a class="db-cta" href="mailto:aidiny2000@gmail.com">${fr() ? 'Parlons stage →' : 'Let’s talk internship →'}</a>
   </div>`;
 }
 
 function railHTML() {
-  const n = CH.filter(c => S.explored[c.id]).length, sec = CH.filter(c => S.secrets[c.id]).length;
-  const pct = Math.round((1 + n + sec) / (1 + CH.length * 2) * 100); // endowed: "intro" counts as done
-  const msg = pct >= 100 ? (fr() ? 'tout débloqué 🏁' : 'everything unlocked 🏁')
-    : pct >= 75 ? (fr() ? 'presque fini…' : 'almost there…')
-    : n === 0 ? (fr() ? 'commence par jouer avec un projet' : 'start by playing with one')
-    : `${CH.length * 2 - n - sec} ${fr() ? 'choses encore cachées' : 'things still hidden'}`;
-  return `<div class="fr-bar"><i style="width:${pct}%"></i></div>
+  const n = CH.filter(c => S.explored[c.id]).length;
+  return `<div class="fr-bar"><i style="width:${Math.round(n / CH.length * 100)}%"></i></div>
     <div class="fr-row mono">
-      <span class="fr-chip done">intro ✓</span>
-      ${CH.map(c => `<a class="fr-chip ${S.explored[c.id] ? 'done' : ''} ${S.secrets[c.id] ? 'sec' : ''} ${c.id === mounted.id ? 'cur' : ''}" href="${pageFor(c.id)}">${c.n} ${L(c.name)}${S.secrets[c.id] ? ' 🔓' : S.explored[c.id] ? ' ✓' : ''}</a>`).join('')}
-      <span class="fr-msg">${pct}% · ${msg}</span>
+      ${CH.map(c => `<a class="fr-chip ${S.explored[c.id] ? 'done' : ''} ${c.id === mounted.id ? 'cur' : ''}" href="${pageFor(c.id)}"${c.id === mounted.id ? ' aria-current="page"' : ''}>${c.n} ${L(c.name)}${S.explored[c.id] ? ' ✓' : ''}</a>`).join('')}
+      <span class="fr-msg">${n} / ${CH.length} ${fr() ? 'démos essayées' : 'demos tried'}</span>
     </div>`;
 }
 
@@ -225,7 +182,6 @@ function railHTML() {
 const mounted = { id: null, els: {} };
 export function mount({ id = null, chapter, rail, recs, debrief } = {}) {
   mounted.id = id; mounted.els = { chapter, rail, recs, debrief };
-  if (id) { S.history = [id, ...(S.history || []).filter(x => x !== id)].slice(0, 10); save(); }
   draw();
 }
 function draw() {
@@ -266,7 +222,7 @@ function unlockSecret(id) {
   const box = $(`[data-secret="${id}"]`);
   if (box) {
     box.classList.add('open', 'just');
-    box.querySelector('.secret-k').textContent = '🔓 ' + (fr() ? 'secret débloqué' : 'secret unlocked');
+    box.querySelector('.secret-k').textContent = '★ ' + (fr() ? 'bonus débloqué' : 'bonus unlocked');
     const target = L(c.secret), v = box.querySelector('.secret-v');
     if (reduced) v.innerHTML = target;
     else {
@@ -279,7 +235,7 @@ function unlockSecret(id) {
     }
   }
   refreshChrome();
-  toast(fr() ? `🔓 secret débloqué : ${L(c.name)}` : `🔓 secret unlocked: ${L(c.name)}`);
+  toast(fr() ? `★ bonus débloqué : ${L(c.name)}` : `★ bonus unlocked: ${L(c.name)}`);
 }
 let toastT;
 function toast(msg) {
@@ -397,7 +353,7 @@ function tracky(el) {
           $('#trk-t', el).textContent = t.toFixed(2); $('#trk-spd', el).textContent = '100'; $('#trk-fill', el).style.strokeDashoffset = 0;
           $('#trk-btn', el).textContent = (fr ? `réaction ${Math.round(react * 1000)} ms · encore?` : `reaction ${Math.round(react * 1000)} ms · again?`);
           if (t < 4.6) unlockSecret('tracky');
-          else toast(fr ? `${t.toFixed(2)} s… le secret est sous 4,60` : `${t.toFixed(2)} s… the secret is under 4.60`);
+          else toast(fr ? `${t.toFixed(2)} s… le bonus est sous 4,60` : `${t.toFixed(2)} s… the bonus is under 4.60`);
         }
       };
       raf = requestAnimationFrame(anim);

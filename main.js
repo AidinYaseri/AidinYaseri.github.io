@@ -1,5 +1,6 @@
 // Aidin Yaseri — portfolio home page. No framework, no build step.
 import './shared.js';
+import { chapters } from './chapters.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -14,7 +15,8 @@ const FR = {
   'hero.status': 'disponible pour un stage',
   'hero.lede': 'Étudiant en informatique à Montréal. Je crée des logiciels qui touchent au monde réel — <em class="serif">diagnostic automobile</em>, <em class="serif">télémétrie GPS</em>, applis full-stack et jeux web livrés sans aucun fichier d’asset.',
   'hero.scroll': 'défile pour accélérer',
-  'cta.k': '01 · 6 dossiers jouables', 'cta.t': 'Découvre mes projets',
+  'work.title': 'projets',
+  'cta.k': 'les 6 projets · chacun a une démo jouable', 'cta.t': 'Voir tous les projets',
   'log.title': 'qui suis-je',
   'log.1.when': '2025 → auj.', 'log.1.role': 'Propriétaire / Fondateur',
   'log.1.body': 'Démarré une entreprise mobile de détaillage et atteint environ 30 clients réguliers la première année dans le Grand Montréal. Je gère tout : tarifs, rendez-vous, facturation, image de marque, site web et publicités.',
@@ -28,6 +30,27 @@ const FR = {
   'contact.big': 'Construisons', 'contact.em': 'quelque chose.',
   'footer.built': 'fait main : shader WebGL, aucun framework',
 };
+/* =========================================================
+   Featured projects (data comes from chapters.js)
+   ========================================================= */
+const FEATURED = ['battery', 'tracky', 'obd', 'adopt'];
+function renderFeatured() {
+  const fr = document.documentElement.lang === 'fr';
+  const L = x => (x && typeof x === 'object') ? (x[fr ? 'fr' : 'en'] ?? x.en) : x;
+  $('#feat').innerHTML = FEATURED.map(id => chapters.find(c => c.id === id)).map(c => `<li class="feat-i">
+    <span class="feat-n mono">${c.n}</span>
+    <div class="feat-body">
+      <h3><a href="project.html?p=${c.id}">${L(c.name)}</a></h3>
+      <p>${L(c.sub)}</p>
+      <ul class="feat-tags mono" aria-label="${fr ? 'technologies' : 'tech stack'}">${L(c.stack).split(' · ').map(t => `<li>${t}</li>`).join('')}</ul>
+    </div>
+    <div class="feat-links mono">
+      <a href="project.html?p=${c.id}">${fr ? 'détails + démo' : 'details + demo'} →</a>
+      ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">${fr ? 'code source' : 'source code'} ↗</a>` : ''}
+    </div>
+  </li>`).join('');
+}
+
 const EN = {};
 $$('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
 let lang = localStorage.getItem('lang') || (navigator.language?.startsWith('fr') ? 'fr' : 'en');
@@ -38,6 +61,7 @@ function applyLang(l) {
   const dict = l === 'fr' ? FR : EN;
   $$('[data-i18n]').forEach(el => { const v = dict[el.dataset.i18n]; if (v) el.innerHTML = v; });
   $('#lang').innerHTML = l === 'fr' ? 'FR<b>/</b>EN' : 'EN<b>/</b>FR';
+  renderFeatured();
 }
 function toggleLang() {
   const next = lang === 'en' ? 'fr' : 'en';
@@ -45,7 +69,7 @@ function toggleLang() {
   else applyLang(next);
 }
 $('#lang').addEventListener('click', toggleLang);
-if (lang === 'fr') applyLang('fr');
+if (lang === 'fr') applyLang('fr'); else renderFeatured();
 
 /* =========================================================
    Boot: fake OBD-II handshake
@@ -66,14 +90,14 @@ async function boot() {
     const [t, c] = BOOT[i];
     log.innerHTML += (c ? `<span class="${c}">${t}</span>` : t) + '\n';
     bar.style.width = `${((i + 1) / BOOT.length) * 100}%`;
-    await new Promise(r => setTimeout(r, 90 + Math.random() * 120));
+    await new Promise(r => setTimeout(r, 35 + Math.random() * 40));
   }
   sessionStorage.setItem('booted', '1');
   el.classList.add('done');
   document.body.classList.remove('booting');
   document.body.classList.add('hero-ready');
-  $$('.hero .scramble').forEach((s, i) => setTimeout(() => scramble(s), 250 + i * 120));
-  setTimeout(() => el.remove(), 1000);
+  $$('.hero .scramble').forEach((s, i) => setTimeout(() => scramble(s), 150 + i * 120));
+  setTimeout(() => el.remove(), 700);
 }
 document.body.classList.add('booting');
 boot();
@@ -245,8 +269,9 @@ $('#term').addEventListener('click', () => input.focus({ preventScroll: true }))
    ========================================================= */
 const dlg = $('#cmdk'), ci = $('#cmdk-input'), cl = $('#cmdk-list');
 const ACTIONS = [
+  { t: 'Go to Projects', k: 'section', f: () => go('work') },
+  { t: 'See every project', k: 'page', f: () => { location.href = 'project.html'; } },
   { t: 'Go to Who am I', k: 'section', f: () => go('log') },
-  { t: 'Check out my projects', k: 'page', f: () => { location.href = 'project.html'; } },
   { t: 'Go to Shell', k: 'section', f: () => { go('shell'); setTimeout(() => input.focus({ preventScroll: true }), 600); } },
   { t: 'Go to Contact', k: 'section', f: () => go('contact') },
   ...PROJECTS.map(p => ({ t: 'Open ' + p.name, k: 'project', f: () => window.open(p.url, '_blank', 'noopener') })),
