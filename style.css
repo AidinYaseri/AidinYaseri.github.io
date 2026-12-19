@@ -284,6 +284,8 @@ body.redline .hero-name { animation: shake .12s 10; }
 .feat-links { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; padding-top: 12px; white-space: nowrap; }
 .feat-links a { color: var(--dim); border-bottom: 1px solid var(--line2); padding-bottom: 2px; transition: color .2s, border-color .2s; }
 .feat-links a:hover { color: var(--fg); border-color: var(--hot); }
+.feat-links a.feat-play { color: var(--hot); border-color: rgba(255,90,31,.5); }
+.feat-links a.feat-play:hover { color: var(--fg); }
 @media (max-width: 700px) {
   .feat-i { grid-template-columns: 1fr; gap: 8px; }
   .feat-n { padding-top: 0; }

@@ -31,7 +31,7 @@ Live at https://aidinyaseri.github.io. Plain HTML, CSS and JavaScript modules: n
 
 ## Editing
 - Home page text: `index.html`. French copy is in the `FR` object at the top of `main.js`
-- Project text (EN and FR): the `CH` array at the top of `chapters.js`. `sub` is the one-line description used on the home page and the cards
+- Project text (EN and FR): the `CH` array at the top of `chapters.js`. `sub` is the one-line description used on the home page and the cards, `play` adds a "play" link (The Last Battery, served from its repo's `gh-pages` branch)
 - Which projects are featured on the home page: `FEATURED` in `main.js`
 - Projects in the terminal and command palette: `PROJECTS` in `main.js`
 - Colours: CSS variables at the top of `style.css`

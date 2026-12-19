@@ -45,6 +45,7 @@ function renderFeatured() {
       <ul class="feat-tags mono" aria-label="${fr ? 'technologies' : 'tech stack'}">${L(c.stack).split(' · ').map(t => `<li>${t}</li>`).join('')}</ul>
     </div>
     <div class="feat-links mono">
+      ${c.play ? `<a class="feat-play" href="${c.play}" target="_blank" rel="noopener">▶ ${fr ? 'jouer' : 'play it'} ↗</a>` : ''}
       <a href="project.html?p=${c.id}">${fr ? 'détails + démo' : 'details + demo'} →</a>
       ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">${fr ? 'code source' : 'source code'} ↗</a>` : ''}
     </div>
@@ -241,8 +242,9 @@ linkedin <a href="https://www.linkedin.com/in/aidin-yaseri/" target="_blank" rel
 };
 const PROJECTS = [
   { name: 'The Last Battery', tech: 'Three.js / TS', url: 'https://github.com/AidinYaseri/The-Last-Battery-' },
+  { name: 'The Last Battery (play)', tech: 'live game', url: 'https://aidinyaseri.github.io/The-Last-Battery-/' },
   { name: 'Tracky', tech: 'Swift / SwiftUI', url: 'https://github.com/AidinYaseri/TrackYourDrag' },
-  { name: 'Animal Adoption', tech: '.NET / Blazor', url: 'https://github.com/AidinYaseri/Team-5-Web-Programming' },
+  { name: 'Animal Adoption', tech: '.NET / Azure', url: 'https://github.com/AidinYaseri/Team-5-Web-Programming' },
   { name: 'CarSync', tech: 'Python / OBD-II', url: 'https://github.com/AidinYaseri/Obd_project' },
   { name: 'Finance Tracker', tech: 'TypeScript', url: 'https://github.com/AidinYaseri/Webll-Final-Finance-Tracker' },
   { name: 'Score Keeper', tech: 'JavaScript', url: 'https://aidinyaseri.github.io/Soccer-Score-keeper/' },
