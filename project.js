@@ -1,6 +1,6 @@
 // Dedicated project page: project.html?p=<id> shows one case file, then recommendations.
 // project.html with no ?p shows every case file as a catalog.
-import './bg.js';
+import './shared.js';
 import { mount, chapters } from './chapters.js';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

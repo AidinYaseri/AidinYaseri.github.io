@@ -129,7 +129,7 @@ function chapterHTML(c) {
       <div class="ch-demo" data-demo="${c.id}"></div>
       <div class="secret ${got ? 'open' : ''}" data-secret="${c.id}">
         <p class="mono secret-k">${got ? '🔓 ' + (fr() ? 'secret débloqué' : 'secret unlocked') : '🔒 ' + (fr() ? 'secret verrouillé · ' : 'locked secret · ') + L(c.lock)}</p>
-        <p class="secret-v">${got ? L(c.secret) : '████ ██████ ███ █████████ ██ ████ ███████ ██ ███ ████████ ███'}</p>
+        <p class="secret-v">${got ? L(c.secret) : `<span aria-hidden="true">████ ██████ ███ █████████ ██ ████ ███████ ██ ███ ████████ ███</span>`}</p>
       </div>
     </section>
     ${c.next ? `<a class="mono ch-next" href="${pageFor(nx.id)}"><span>${L(c.next)}</span> <b>→</b></a>` : ''}
@@ -175,9 +175,12 @@ function recsHTML(cur) {
         </div>
       </div>
     </div>` : ''}
-    <div class="recs-block">
-      <h3 class="recs-h">${c ? (fr() ? 'Si tu as aimé ce projet, essaie aussi' : 'If you liked this, you’ll also like') : (fr() ? 'Tous les dossiers' : 'All case files')}</h3>
-      <div class="carousel"><button class="car-btn prev mono" aria-label="previous">‹</button><div class="car-track">${(c ? others.sort((a, b) => (related.includes(b) - related.includes(a)) || (!!S.explored[a.id] - !!S.explored[b.id])) : CH).map(x => thumb(x)).join('')}</div><button class="car-btn next mono" aria-label="next">›</button></div>
+    <div class="recs-block carousel">
+      ${c ? `<div class="recs-top">
+        <h3 class="recs-h">${fr() ? 'Si tu as aimé ce projet, essaie aussi' : 'If you liked this, you’ll also like'}</h3>
+        <div class="car-nav"><button class="car-btn prev mono" aria-label="${fr() ? 'précédent' : 'previous'}">‹</button><button class="car-btn next mono" aria-label="${fr() ? 'suivant' : 'next'}">›</button></div>
+      </div>` : ''}
+      <div class="car-track">${(c ? others.sort((a, b) => (related.includes(b) - related.includes(a)) || (!!S.explored[a.id] - !!S.explored[b.id])) : CH).map(x => thumb(x)).join('')}</div>
     </div>
     ${hist.length ? `<div class="recs-block">
       <h3 class="recs-h">${fr() ? 'Ton historique' : 'Your browsing history'}</h3>
@@ -239,9 +242,17 @@ function refreshChrome() {
 }
 function wireCarousels(root) {
   $$('.carousel', root).forEach(car => {
-    const tr = $('.car-track', car);
-    $('.prev', car).onclick = () => tr.scrollBy({ left: -tr.clientWidth * .8, behavior: 'smooth' });
-    $('.next', car).onclick = () => tr.scrollBy({ left: tr.clientWidth * .8, behavior: 'smooth' });
+    const tr = $('.car-track', car), prev = $('.prev', car), next = $('.next', car);
+    if (!prev) return;
+    const sync = () => {
+      const max = tr.scrollWidth - tr.clientWidth - 2;
+      prev.disabled = tr.scrollLeft <= 2; next.disabled = tr.scrollLeft >= max;
+      $('.car-nav', car).hidden = max <= 0;
+    };
+    prev.onclick = () => tr.scrollBy({ left: -tr.clientWidth * .8, behavior: reduced ? 'auto' : 'smooth' });
+    next.onclick = () => tr.scrollBy({ left: tr.clientWidth * .8, behavior: reduced ? 'auto' : 'smooth' });
+    tr.addEventListener('scroll', sync, { passive: true });
+    new ResizeObserver(sync).observe(tr);
   });
 }
 function explored(id) {
@@ -318,12 +329,13 @@ function battery(el, c) {
   draw();
   el.addEventListener('click', e => {
     const b = e.target.closest('button[data-k]'); if (!b) return;
-    if (b.dataset.k === 'charge') { st.pct = 5; save(); draw(); return; }
+    if (b.dataset.k === 'charge') { st.pct = 5; save(); draw(); $('button[data-k]', el)?.focus(); return; }
     const a = APPS.find(x => x.k === b.dataset.k);
     st.pct = Math.round((st.pct - a.cost) * 10) / 10;
     const unseen = FACTS.map((_, i) => i).filter(i => !st.seen.includes(i));
     if (unseen.length) st.seen.push(shuffle(unseen)[0]);
     explored('battery'); save(); draw();
+    $(st.pct <= 0 ? 'button[data-k="charge"]' : `button[data-k="${a.k}"]`, el)?.focus();
     if (st.pct <= 0) unlockSecret('battery');
   });
 }
@@ -379,7 +391,9 @@ function tracky(el) {
         if (k < 1) raf = requestAnimationFrame(anim);
         else {
           st.runs.push(t); if (!st.best || t < st.best) st.best = t; save();
+          const hadFocus = el.contains(document.activeElement);
           phase = 'done'; draw();
+          if (hadFocus) $('#trk-btn', el).focus();
           $('#trk-t', el).textContent = t.toFixed(2); $('#trk-spd', el).textContent = '100'; $('#trk-fill', el).style.strokeDashoffset = 0;
           $('#trk-btn', el).textContent = (fr ? `réaction ${Math.round(react * 1000)} ms · encore?` : `reaction ${Math.round(react * 1000)} ms · again?`);
           if (t < 4.6) unlockSecret('tracky');
@@ -427,6 +441,7 @@ function obd(el) {
     if (!st.done.includes(code)) st.done.push(code);
     explored('obd'); save();
     draw(out.innerHTML);
+    $(`button[data-c="${code}"]`, el)?.focus();
     if (st.done.length >= 3) unlockSecret('obd');
   });
 }
@@ -456,7 +471,7 @@ function adopt(el) {
   el.addEventListener('click', e => {
     if (!e.target.closest('.adp-btn') || running) return;
     if (i >= HOPS.length - 1) i = -1;
-    i++; explored('adopt'); draw();
+    i++; explored('adopt'); draw(); $('.adp-btn', el).focus();
     if (i === HOPS.length - 1) unlockSecret('adopt');
   });
 }
@@ -507,14 +522,17 @@ function side(el) {
     { k: 'score', t: 'Score Keeper', f: 'JavaScript · API-Football', b: { en: 'Current and past soccer scores, browsable from a calendar. It’s live.', fr: 'Scores de soccer actuels et passés, par calendrier. C’est en ligne.' }, url: 'https://aidinyaseri.github.io/Soccer-Score-keeper/' },
     { k: 'map', t: 'Sales Map', f: 'JavaScript · Vite', b: { en: 'A map-based web app for tracking a sales territory.', fr: 'Une appli web cartographique pour suivre un territoire de ventes.' }, url: 'https://github.com/AidinYaseri/Sales_map_WPA' },
   ];
-  el.innerHTML = `<div class="side">${Q.map(q => `<button class="flip ${st.flipped.includes(q.k) ? 'on' : ''}" data-k="${q.k}">
-      <span class="ff"><b>?</b><small class="mono">${lang() === 'fr' ? 'retourne-moi' : 'flip me'}</small></span>
-      <span class="fb"><small class="mono">${L(q.f)}</small><b>${L(q.t)}</b><p>${L(q.b)}</p>${q.url ? `<a class="mono" href="${q.url}" target="_blank" rel="noopener">${lang() === 'fr' ? 'ouvrir' : 'open'} ↗</a>` : ''}</span>
-    </button>`).join('')}</div>`;
+  const fr = lang() === 'fr';
+  el.innerHTML = `<div class="side">${Q.map((q, n) => { const on = st.flipped.includes(q.k); return `<div class="flip ${on ? 'on' : ''}" data-k="${q.k}">
+      <button type="button" class="ff" aria-label="${fr ? `Retourner la carte ${n + 1} sur ${Q.length}` : `Flip card ${n + 1} of ${Q.length}`}" ${on ? 'tabindex="-1" aria-hidden="true"' : ''}><b aria-hidden="true">?</b><small class="mono" aria-hidden="true">${fr ? 'retourne-moi' : 'flip me'}</small></button>
+      <div class="fb" tabindex="-1" ${on ? '' : 'inert'}><small class="mono">${L(q.f)}</small><b>${L(q.t)}</b><p>${L(q.b)}</p>${q.url ? `<a class="mono" href="${q.url}" target="_blank" rel="noopener">${fr ? 'ouvrir' : 'open'} ↗</a>` : ''}</div>
+    </div>`; }).join('')}</div>`;
   el.addEventListener('click', e => {
-    const b = e.target.closest('.flip'); if (!b || e.target.closest('a')) return;
-    b.classList.add('on');
-    if (!st.flipped.includes(b.dataset.k)) st.flipped.push(b.dataset.k);
+    const b = e.target.closest('.ff'); if (!b) return;
+    const card = b.closest('.flip'), back = $('.fb', card);
+    card.classList.add('on'); back.inert = false; back.focus({ preventScroll: true });
+    b.tabIndex = -1; b.setAttribute('aria-hidden', 'true');
+    if (!st.flipped.includes(card.dataset.k)) st.flipped.push(card.dataset.k);
     explored('side'); save();
     if (st.flipped.length === Q.length) unlockSecret('side');
   });
