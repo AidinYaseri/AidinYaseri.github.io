@@ -1,4 +1,4 @@
-// Shared background: WebGL shader, grain cursor. Used by every page.
+// Shared by every page: WebGL background, custom cursor, mobile menu.
 const $ = (s, r = document) => r.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -81,3 +81,19 @@ if (finePointer) {
 let lastScroll = scrollY;
 addEventListener('scroll', () => { scrollVel = Math.min(1, scrollVel + Math.abs(scrollY - lastScroll) / 600); lastScroll = scrollY; }, { passive: true });
 (function decay() { scrollVel *= .94; requestAnimationFrame(decay); })();
+
+/* =========================================================
+   Mobile menu (the nav is a dropdown under 760px)
+   ========================================================= */
+const hud = $('.hud'), menuBtn = $('#menu-btn');
+if (hud) {
+  const onScroll = () => hud.classList.toggle('scrolled', scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+}
+if (hud && menuBtn) {
+  const setMenu = open => { hud.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'close' : 'menu'; };
+  menuBtn.addEventListener('click', () => setMenu(!hud.classList.contains('open')));
+  $('#hud-nav').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('.hud')) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && hud.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
+}

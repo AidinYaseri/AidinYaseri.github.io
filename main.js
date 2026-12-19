@@ -1,8 +1,10 @@
-// Aidin Yaseri — portfolio. No framework, no build step.
+// Aidin Yaseri — portfolio home page. No framework, no build step.
+import './shared.js';
+import { chapters } from './chapters.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const GH_USER = 'AidinYaseri';
 
 /* =========================================================
@@ -13,24 +15,8 @@ const FR = {
   'hero.status': 'disponible pour un stage',
   'hero.lede': 'Étudiant en informatique à Montréal. Je crée des logiciels qui touchent au monde réel — <em class="serif">diagnostic automobile</em>, <em class="serif">télémétrie GPS</em>, applis full-stack et jeux web livrés sans aucun fichier d’asset.',
   'hero.scroll': 'défile pour accélérer',
-  'about.title': 'à propos',
-  'about.big': 'J’aime partir d’une idée, frapper le mur technique et le franchir jusqu’à ce que ce soit <em class="serif">vraiment utile</em>. La moitié de mes projets se branchent dans une voiture.',
-  'about.p1': 'Je fais mon D.E.C. en informatique au Collège John Abbott : web, mobile, bases de données et diagnostic automobile.',
-  'about.p2': 'À côté, j’ai fondé <strong>Apex Esthétique Auto</strong>, une entreprise mobile de détaillage automobile. Tarifs, rendez-vous, facturation, image de marque, site web et publicités : tout passe par moi — de vraies échéances, de vrais clients.',
-  'stat.repos': 'dépôts publics', 'stat.clients': 'clients réguliers, an 1', 'stat.langs': 'langues, couramment', 'stat.assets': 'fichiers d’asset dans mon jeu 3D',
-  'work.title': 'projets choisis', 'work.sub': '// ne lis pas mes projets. joue avec.',
-  'cta.k': '01 · 6 dossiers jouables', 'cta.t': 'Découvre mes projets',
-  'p.battery.tag': 'retrouve ton chemin',
-  'p.battery': 'Un jeu d’horreur à la première personne dans le navigateur. Cinq niveaux, quatre fins et un téléphone à 5 % que chaque action vide. Géométrie, textures, photos, voix et musique sont générées procéduralement à l’exécution — aucun fichier d’asset.',
-  'p.tracky': 'Appli iOS native de mesure de performance. Fusionne GPS, accéléromètre, gyroscope et baromètre pour chronométrer le 0–100, le quart de mille et les forces G, avec départ et arrivée détectés automatiquement.',
-  'p.adopt': 'Projet d’équipe : API ASP.NET Core en couches, client Blazor Server, connexion OIDC avec PKCE, EF Core sur SQL Server et tests d’intégration xUnit.',
-  'p.obd': 'Se branche à une voiture, lit les codes d’erreur de l’ordinateur du moteur et transforme les données brutes en réponses claires. Testé sur de vraies voitures.',
-  'p.fin.t': 'Suivi financier',
-  'p.fin': 'Suivi des revenus et dépenses full-stack : authentification, catégories, API REST et tableau de bord. Conteneurisé.',
-  'p.park.tag': 'Hackathon · équipe de 4', 'p.park.t': 'Stationnement du campus',
-  'p.park': 'Carte en temps réel des places libres sur le campus. J’ai fait le suivi de localisation et l’interface mobile, puis je l’ai retravaillée avec les commentaires des étudiants.',
-  'p.score': 'Scores de soccer en direct et passés, consultables par calendrier, alimentés par une API sportive. Conçu d’abord dans Figma.',
-  'p.map': 'Une appli web cartographique pour suivre un territoire de ventes.',
+  'work.title': 'projets',
+  'cta.k': 'les 6 projets · chacun a une démo jouable', 'cta.t': 'Voir tous les projets',
   'log.title': 'qui suis-je',
   'log.1.when': '2025 → auj.', 'log.1.role': 'Propriétaire / Fondateur',
   'log.1.body': 'Démarré une entreprise mobile de détaillage et atteint environ 30 clients réguliers la première année dans le Grand Montréal. Je gère tout : tarifs, rendez-vous, facturation, image de marque, site web et publicités.',
@@ -44,6 +30,28 @@ const FR = {
   'contact.big': 'Construisons', 'contact.em': 'quelque chose.',
   'footer.built': 'fait main : shader WebGL, aucun framework',
 };
+/* =========================================================
+   Featured projects (data comes from chapters.js)
+   ========================================================= */
+const FEATURED = ['battery', 'tracky', 'obd', 'adopt'];
+function renderFeatured() {
+  const fr = document.documentElement.lang === 'fr';
+  const L = x => (x && typeof x === 'object') ? (x[fr ? 'fr' : 'en'] ?? x.en) : x;
+  $('#feat').innerHTML = FEATURED.map(id => chapters.find(c => c.id === id)).map(c => `<li class="feat-i">
+    <span class="feat-n mono">${c.n}</span>
+    <div class="feat-body">
+      <h3><a href="project.html?p=${c.id}">${L(c.name)}</a></h3>
+      <p>${L(c.sub)}</p>
+      <ul class="feat-tags mono" aria-label="${fr ? 'technologies' : 'tech stack'}">${L(c.stack).split(' · ').map(t => `<li>${t}</li>`).join('')}</ul>
+    </div>
+    <div class="feat-links mono">
+      ${c.play ? `<a class="feat-play" href="${c.play}" target="_blank" rel="noopener">▶ ${fr ? 'jouer' : 'play it'} ↗</a>` : ''}
+      <a href="project.html?p=${c.id}">${fr ? 'détails + démo' : 'details + demo'} →</a>
+      ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener">${fr ? 'code source' : 'source code'} ↗</a>` : ''}
+    </div>
+  </li>`).join('');
+}
+
 const EN = {};
 $$('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
 let lang = localStorage.getItem('lang') || (navigator.language?.startsWith('fr') ? 'fr' : 'en');
@@ -54,6 +62,7 @@ function applyLang(l) {
   const dict = l === 'fr' ? FR : EN;
   $$('[data-i18n]').forEach(el => { const v = dict[el.dataset.i18n]; if (v) el.innerHTML = v; });
   $('#lang').innerHTML = l === 'fr' ? 'FR<b>/</b>EN' : 'EN<b>/</b>FR';
+  renderFeatured();
 }
 function toggleLang() {
   const next = lang === 'en' ? 'fr' : 'en';
@@ -61,7 +70,7 @@ function toggleLang() {
   else applyLang(next);
 }
 $('#lang').addEventListener('click', toggleLang);
-if (lang === 'fr') applyLang('fr');
+if (lang === 'fr') applyLang('fr'); else renderFeatured();
 
 /* =========================================================
    Boot: fake OBD-II handshake
@@ -82,14 +91,14 @@ async function boot() {
     const [t, c] = BOOT[i];
     log.innerHTML += (c ? `<span class="${c}">${t}</span>` : t) + '\n';
     bar.style.width = `${((i + 1) / BOOT.length) * 100}%`;
-    await new Promise(r => setTimeout(r, 90 + Math.random() * 120));
+    await new Promise(r => setTimeout(r, 35 + Math.random() * 40));
   }
   sessionStorage.setItem('booted', '1');
   el.classList.add('done');
   document.body.classList.remove('booting');
   document.body.classList.add('hero-ready');
-  $$('.hero .scramble').forEach((s, i) => setTimeout(() => scramble(s), 250 + i * 120));
-  setTimeout(() => el.remove(), 1000);
+  $$('.hero .scramble').forEach((s, i) => setTimeout(() => scramble(s), 150 + i * 120));
+  setTimeout(() => el.remove(), 700);
 }
 document.body.classList.add('booting');
 boot();
@@ -116,8 +125,6 @@ function scramble(el, text = el.dataset.text || el.textContent) {
   tick();
 }
 $$('.hero .scramble').forEach(s => s.addEventListener('pointerenter', () => scramble(s)));
-
-import './bg.js';
 
 /* =========================================================
    Scroll: tachometer, velocity, active nav
@@ -149,76 +156,38 @@ const navIO = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-45% 0px -50% 0px' });
 $$('main > section[id]').forEach(s => navIO.observe(s));
 
-// fallback reveal for browsers without scroll-driven animations + counters + tracky line
+// fallback reveal for browsers without scroll-driven animations
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   e.target.classList.add('in');
-  e.target.querySelectorAll?.('.count').forEach(countUp);
-  if (e.target.matches('.speedline')) e.target.classList.add('in');
   io.unobserve(e.target);
 }), { threshold: .2 });
-$$('.reveal, .stats, .speedline').forEach(el => io.observe(el));
-
-function countUp(el) {
-  const to = +el.dataset.to, suf = el.dataset.suffix || '';
-  if (reduced || to === 0) { el.textContent = to + suf; return; }
-  const t0 = performance.now(), dur = 1400;
-  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = Math.round(to * e) + suf; if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-}
+$$('.reveal').forEach(el => io.observe(el));
 
 /* =========================================================
    Clock
    ========================================================= */
 const clock = $('#clock');
 const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-setInterval(() => { clock.textContent = 'MTL ' + fmt.format(new Date()); }, 1000);
+const tick = () => { clock.textContent = 'MTL ' + fmt.format(new Date()); };
+tick(); setInterval(tick, 1000);
 $('#year').textContent = new Date().getFullYear();
 
 /* =========================================================
-   Cards: tilt + spotlight
+   GitHub: live repo list for the shell's `repos` command (fetched on demand)
    ========================================================= */
-if (finePointer && !reduced) $$('.card').forEach(card => {
-  card.addEventListener('pointermove', e => {
-    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    card.style.setProperty('--mx', x * 100 + '%'); card.style.setProperty('--my', y * 100 + '%');
-    card.style.setProperty('--ry', (x - .5) * 7 + 'deg'); card.style.setProperty('--rx', (.5 - y) * 7 + 'deg');
-  });
-  card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
-});
-
-
-/* =========================================================
-   GitHub: language bars + live "last push" times
-   ========================================================= */
-const LANG_COLORS = { TypeScript: '#3178c6', JavaScript: '#f1e05a', 'C#': '#9b6bdf', Swift: '#F05138', Python: '#3572A5', CSS: '#663399', HTML: '#e34c26', TeX: '#3D6117', Dockerfile: '#384d54', Mermaid: '#ff3670' };
-$$('.langbar').forEach(bar => {
-  const langs = JSON.parse(bar.dataset.langs), total = Object.values(langs).reduce((a, b) => a + b, 0);
-  const key = document.createElement('div'); key.className = 'langkey';
-  for (const [k, v] of Object.entries(langs)) {
-    const pct = v / total * 100; if (pct < 1) continue;
-    const i = document.createElement('i'); i.style.width = pct + '%'; i.style.background = LANG_COLORS[k] || '#888'; bar.appendChild(i);
-    const s = document.createElement('span'); s.style.setProperty('--c', LANG_COLORS[k] || '#888'); s.textContent = `${k} ${pct.toFixed(1)}%`; key.appendChild(s);
-  }
-  bar.after(key);
-});
-
 const rtf = (d) => {
   const days = Math.round((Date.now() - new Date(d)) / 864e5);
   if (days < 1) return 'today'; if (days < 30) return `${days}d ago`;
   const mo = Math.round(days / 30); return mo < 12 ? `${mo}mo ago` : `${Math.round(mo / 12)}y ago`;
 };
-let REPOS = [];
-fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=pushed`)
-  .then(r => r.ok ? r.json() : [])
-  .then(repos => {
-    REPOS = repos.filter(r => !r.fork);
-    
-    for (const r of REPOS) {
-      const u = $(`[data-repo="${CSS.escape(r.name)}"] .updated`);
-      if (u) u.textContent = '⟳ ' + rtf(r.pushed_at);
-    }
-  }).catch(() => {});
+let REPOS = null;
+async function getRepos() {
+  if (REPOS) return REPOS;
+  const r = await fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=pushed`);
+  if (!r.ok) throw new Error(r.status);
+  return (REPOS = (await r.json()).filter(x => !x.fork));
+}
 
 /* =========================================================
    Terminal
@@ -249,8 +218,9 @@ Looking for a <span class="h">software development internship</span>.`),
   open: n => { const p = PROJECTS[+n - 1]; if (!p) return print('usage: open &lt;1-' + PROJECTS.length + '&gt;'); print(`opening ${p.name}…`); window.open(p.url, '_blank', 'noopener'); },
   repos: async () => {
     print('<span style="color:var(--mute)">GET api.github.com/users/' + GH_USER + '/repos …</span>');
-    if (!REPOS.length) { try { REPOS = (await (await fetch(`https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=pushed`)).json()).filter(r => !r.fork); } catch { return print('network error'); } }
-    REPOS.forEach(r => print(`  ${esc(r.name).padEnd(30)} <span class="k">${(r.language || '—').padEnd(11)}</span> ${rtf(r.pushed_at)}`));
+    let list;
+    try { list = await getRepos(); } catch { return print('could not reach GitHub, try again later'); }
+    list.forEach(r => print(`  ${esc(r.name).padEnd(30)} <span class="k">${esc(r.language || '—').padEnd(11)}</span> ${rtf(r.pushed_at)}`));
   },
   skills: () => print(`<span class="h">lang </span> C# Python TypeScript JavaScript Swift SQL Bash PowerShell
 <span class="h">web  </span> React Blazor ASP.NET-Core Three.js Vite
@@ -272,8 +242,9 @@ linkedin <a href="https://www.linkedin.com/in/aidin-yaseri/" target="_blank" rel
 };
 const PROJECTS = [
   { name: 'The Last Battery', tech: 'Three.js / TS', url: 'https://github.com/AidinYaseri/The-Last-Battery-' },
+  { name: 'The Last Battery (play)', tech: 'live game', url: 'https://aidinyaseri.github.io/The-Last-Battery-/' },
   { name: 'Tracky', tech: 'Swift / SwiftUI', url: 'https://github.com/AidinYaseri/TrackYourDrag' },
-  { name: 'Animal Adoption', tech: '.NET / Blazor', url: 'https://github.com/AidinYaseri/Team-5-Web-Programming' },
+  { name: 'Animal Adoption', tech: '.NET / Azure', url: 'https://github.com/AidinYaseri/Team-5-Web-Programming' },
   { name: 'CarSync', tech: 'Python / OBD-II', url: 'https://github.com/AidinYaseri/Obd_project' },
   { name: 'Finance Tracker', tech: 'TypeScript', url: 'https://github.com/AidinYaseri/Webll-Final-Finance-Tracker' },
   { name: 'Score Keeper', tech: 'JavaScript', url: 'https://aidinyaseri.github.io/Soccer-Score-keeper/' },
@@ -300,8 +271,9 @@ $('#term').addEventListener('click', () => input.focus({ preventScroll: true }))
    ========================================================= */
 const dlg = $('#cmdk'), ci = $('#cmdk-input'), cl = $('#cmdk-list');
 const ACTIONS = [
+  { t: 'Go to Projects', k: 'section', f: () => go('work') },
+  { t: 'See every project', k: 'page', f: () => { location.href = 'project.html'; } },
   { t: 'Go to Who am I', k: 'section', f: () => go('log') },
-  { t: 'Check out my projects', k: 'page', f: () => { location.href = 'project.html'; } },
   { t: 'Go to Shell', k: 'section', f: () => { go('shell'); setTimeout(() => input.focus({ preventScroll: true }), 600); } },
   { t: 'Go to Contact', k: 'section', f: () => go('contact') },
   ...PROJECTS.map(p => ({ t: 'Open ' + p.name, k: 'project', f: () => window.open(p.url, '_blank', 'noopener') })),
@@ -317,17 +289,21 @@ const fuzzy = (q, s) => { q = q.toLowerCase(); s = s.toLowerCase(); let i = 0; f
 function renderCmd() {
   shown = ACTIONS.filter(a => fuzzy(ci.value, a.t));
   sel = Math.min(sel, Math.max(0, shown.length - 1));
-  cl.innerHTML = shown.map((a, i) => `<li role="option" aria-selected="${i === sel}" data-i="${i}">${a.t}<small>${a.k}</small></li>`).join('') || '<li>no match</li>';
+  cl.innerHTML = shown.map((a, i) => `<li role="option" id="cmd-${i}" aria-selected="${i === sel}" data-i="${i}">${a.t}<small>${a.k}</small></li>`).join('') || '<li class="none">no match</li>';
+  if (shown.length) { ci.setAttribute('aria-activedescendant', 'cmd-' + sel); $('#cmd-' + sel)?.scrollIntoView({ block: 'nearest' }); }
+  else ci.removeAttribute('aria-activedescendant');
 }
 function openCmd() { ci.value = ''; sel = 0; renderCmd(); dlg.showModal(); ci.focus(); }
 function runCmd(i) { const a = shown[i]; if (!a) return; dlg.close(); a.f(); }
 $('#cmdk-open').addEventListener('click', openCmd);
 ci.addEventListener('input', () => { sel = 0; renderCmd(); });
 ci.addEventListener('keydown', e => {
+  if (!shown.length) return;
   if (e.key === 'ArrowDown') { sel = (sel + 1) % shown.length; renderCmd(); e.preventDefault(); }
   if (e.key === 'ArrowUp') { sel = (sel - 1 + shown.length) % shown.length; renderCmd(); e.preventDefault(); }
   if (e.key === 'Enter') runCmd(sel);
 });
+cl.addEventListener('pointermove', e => { const li = e.target.closest('li[data-i]'); if (li && +li.dataset.i !== sel) { sel = +li.dataset.i; renderCmd(); } });
 cl.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) runCmd(+li.dataset.i); });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 addEventListener('keydown', e => {
@@ -344,7 +320,7 @@ function toggleRedline() {
 const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
 let kpos = 0;
 addEventListener('keydown', e => {
-  if (e.target.matches('input')) return;
+  if (!e.key || e.target.matches('input, select, textarea')) return;
   kpos = (e.key.toLowerCase() === KONAMI[kpos].toLowerCase()) ? kpos + 1 : (e.key === KONAMI[0] ? 1 : 0);
   if (kpos === KONAMI.length) { kpos = 0; toggleRedline(); }
 });
